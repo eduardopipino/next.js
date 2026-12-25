@@ -28,11 +28,13 @@ import {
   IconChevronRight,
   IconMoon,
   IconPlus,
+  IconRefresh,
   IconSearch,
   IconSun,
 } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { updateTaskAction } from "@/actions/tasks";
 import { CreateTaskModal } from "@/components/CreateTaskModal";
 import { TaskDetailDrawer } from "@/components/TaskDetailDrawer";
@@ -45,9 +47,39 @@ interface TaskDashboardProps {
 
 type SortOption = "createdAt" | "dueDate" | "priority";
 
+const FOCUS_REFRESH_COOLDOWN_MS = 10_000;
+
 export function TaskDashboard({ initialTasks }: TaskDashboardProps) {
+  const router = useRouter();
+  const lastRefreshRef = useRef<number>(Date.now());
   const [tasks, setTasks] = useState<TaskDTO[]>(initialTasks);
   const [selectedTask, setSelectedTask] = useState<TaskDTO | null>(null);
+
+  useEffect(() => {
+    setTasks(initialTasks);
+  }, [initialTasks]);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+
+      const now = Date.now();
+      if (now - lastRefreshRef.current < FOCUS_REFRESH_COOLDOWN_MS) return;
+
+      lastRefreshRef.current = now;
+      router.refresh();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [router]);
+
+  const handleManualRefresh = () => {
+    lastRefreshRef.current = Date.now();
+    router.refresh();
+  };
   const [search, setSearch] = useState("");
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>("createdAt");

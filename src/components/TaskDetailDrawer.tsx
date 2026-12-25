@@ -18,7 +18,7 @@ import { DateInput } from "@mantine/dates";
 import { notifications } from "@mantine/notifications";
 import { IconCheck, IconTrash } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { deleteTaskAction, updateTaskAction } from "@/actions/tasks";
 import { updateTaskSchema } from "@/schemas/task.schema";
 import type { TaskDTO, TaskPriority } from "@/types/task";
@@ -46,22 +46,28 @@ export function TaskDetailDrawer({
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const lastLoadedTaskIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (task) {
-      setTitle(task.title);
-      setDescription(task.description);
-      setPriority(task.priority);
-      setDueDate(
-        task.dueDate ? dayjs(task.dueDate).format("YYYY-MM-DD") : null,
-      );
-      setCompleted(task.completed);
-      setTags(task.tags);
-      setErrors({});
-      setConfirmDelete(false);
+    if (!task) {
+      lastLoadedTaskIdRef.current = null;
+      return;
     }
-  }, [task]);
 
+    if (lastLoadedTaskIdRef.current === task._id) {
+      return;
+    }
+
+    lastLoadedTaskIdRef.current = task._id;
+    setTitle(task.title);
+    setDescription(task.description);
+    setPriority(task.priority);
+    setDueDate(task.dueDate ? dayjs(task.dueDate).format("YYYY-MM-DD") : null);
+    setCompleted(task.completed);
+    setTags(task.tags);
+    setErrors({});
+    setConfirmDelete(false);
+  }, [task]);
   const handleSave = async (event: FormEvent) => {
     event.preventDefault();
     if (!task) return;
