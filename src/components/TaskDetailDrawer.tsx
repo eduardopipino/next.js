@@ -19,6 +19,7 @@ import { notifications } from "@mantine/notifications";
 import { IconCheck, IconTrash } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import { type FormEvent, useEffect, useState } from "react";
+import { deleteTaskAction, updateTaskAction } from "@/actions/tasks";
 import { updateTaskSchema } from "@/schemas/task.schema";
 import type { TaskDTO, TaskPriority } from "@/types/task";
 
@@ -88,18 +89,13 @@ export function TaskDetailDrawer({
 
     try {
       setSaving(true);
-      const response = await fetch(`/api/tasks/${task._id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
+      const result = await updateTaskAction(task._id, parsed.data);
 
-      if (!response.ok) {
-        throw new Error("Falha ao atualizar tarefa.");
+      if (!result.success) {
+        throw new Error(result.error);
       }
 
-      const updated: TaskDTO = await response.json();
-      onUpdated(updated);
+      onUpdated(result.data);
       notifications.show({
         title: "Alterações salvas",
         message: "A tarefa foi atualizada com sucesso.",
@@ -122,12 +118,10 @@ export function TaskDetailDrawer({
 
     try {
       setDeleting(true);
-      const response = await fetch(`/api/tasks/${task._id}`, {
-        method: "DELETE",
-      });
+      const result = await deleteTaskAction(task._id);
 
-      if (!response.ok) {
-        throw new Error("Falha ao excluir tarefa.");
+      if (!result.success) {
+        throw new Error(result.error);
       }
 
       onDeleted(task._id);

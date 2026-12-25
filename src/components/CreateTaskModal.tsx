@@ -15,6 +15,7 @@ import { DateInput } from "@mantine/dates";
 import { notifications } from "@mantine/notifications";
 import { IconPlus } from "@tabler/icons-react";
 import { type FormEvent, useState } from "react";
+import { createTaskAction } from "@/actions/tasks";
 import { createTaskSchema } from "@/schemas/task.schema";
 import type { TaskDTO, TaskPriority } from "@/types/task";
 
@@ -76,21 +77,16 @@ export function CreateTaskModal({
 
     try {
       setSubmitting(true);
-      const response = await fetch("/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
+      const result = await createTaskAction(parsed.data);
 
-      if (!response.ok) {
-        throw new Error("Falha ao criar tarefa.");
+      if (!result.success) {
+        throw new Error(result.error);
       }
 
-      const created: TaskDTO = await response.json();
-      onCreated(created);
+      onCreated(result.data);
       notifications.show({
         title: "Tarefa criada",
-        message: `"${created.title}" foi adicionada à sua lista.`,
+        message: `"${result.data.title}" foi adicionada à sua lista.`,
         color: "teal",
       });
       handleClose();

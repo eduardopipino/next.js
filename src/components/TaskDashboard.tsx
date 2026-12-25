@@ -33,6 +33,7 @@ import {
 } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
+import { updateTaskAction } from "@/actions/tasks";
 import { CreateTaskModal } from "@/components/CreateTaskModal";
 import { TaskDetailDrawer } from "@/components/TaskDetailDrawer";
 import { TaskItem } from "@/components/TaskItem";
@@ -76,19 +77,16 @@ export function TaskDashboard({ initialTasks }: TaskDashboardProps) {
     );
 
     try {
-      const response = await fetch(`/api/tasks/${task._id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: nextCompleted }),
+      const result = await updateTaskAction(task._id, {
+        completed: nextCompleted,
       });
 
-      if (!response.ok) {
-        throw new Error("Falha ao atualizar status.");
+      if (!result.success) {
+        throw new Error(result.error);
       }
 
-      const updated: TaskDTO = await response.json();
       setTasks((prev) =>
-        prev.map((item) => (item._id === updated._id ? updated : item)),
+        prev.map((item) => (item._id === result.data._id ? result.data : item)),
       );
     } catch {
       // Reverte em caso de erro
@@ -342,7 +340,7 @@ export function TaskDashboard({ initialTasks }: TaskDashboardProps) {
           </UnstyledButton>
 
           <Collapse expanded={completedOpened}>
-                      <Stack gap="xs" pt="xs">
+            <Stack gap="xs" pt="xs">
               {completedTasks.length === 0 ? (
                 <Paper withBorder p="md" radius="md" ta="center">
                   <Text c="dimmed" size="sm">
