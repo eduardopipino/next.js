@@ -45,3 +45,4 @@ dependencias*
 grafo*
 *.html
 *.svg
+/docs-api
