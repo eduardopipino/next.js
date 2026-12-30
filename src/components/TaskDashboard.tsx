@@ -2,6 +2,7 @@
 
 import {
   ActionIcon,
+  Box,
   Badge,
   Button,
   Collapse,
@@ -220,11 +221,12 @@ export function TaskDashboard({ initialTasks }: TaskDashboardProps) {
                   )
                 }
               >
-                {computedColorScheme === "light" ? (
-                  <IconMoon size={18} />
-                ) : (
+                <Box component="span" lightHidden lh={0}>
                   <IconSun size={18} />
-                )}
+                </Box>
+                <Box component="span" darkHidden lh={0}>
+                  <IconMoon size={18} />
+                </Box>
               </ActionIcon>
             </Tooltip>
 
