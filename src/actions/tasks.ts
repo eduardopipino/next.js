@@ -75,7 +75,7 @@ export async function updateTaskAction(
     }
 
     const updated = await TaskModel.findByIdAndUpdate(id, updatePayload, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }).lean();
 

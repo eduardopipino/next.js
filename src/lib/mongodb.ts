@@ -37,19 +37,19 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
   }
 
   if (!cached.promise) {
-    cached.promise = mongoose
-      .connect(mongodbUri, {
-        bufferCommands: false,
-        maxPoolSize: 10,
-        serverSelectionTimeoutMS: 5000,
-        socketTimeoutMS: 45000,
-        maxIdleTimeMS: 10000,
-      })
-      .catch((error) => {
-        cached.promise = null;
-        throw error;
-      });
-  }
+      cached.promise = mongoose
+        .connect(mongodbUri, {
+          bufferCommands: false,
+          maxPoolSize: 5,
+          serverSelectionTimeoutMS: 5000,
+          socketTimeoutMS: 45000,
+          maxIdleTimeMS: 60000,
+        })
+        .catch((error) => {
+          cached.promise = null;
+          throw error;
+        });
+    }
 
   cached.conn = await cached.promise;
   return cached.conn;
