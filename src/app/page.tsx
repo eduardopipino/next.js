@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { TaskDashboard } from "@/components/TaskDashboard";
 import { connectToDatabase } from "@/lib/mongodb";
 import { TaskModel } from "@/models/Task";

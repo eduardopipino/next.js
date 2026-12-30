@@ -1,13 +1,5 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error(
-    "Defina a variável de ambiente MONGODB_URI no arquivo .env.local",
-  );
-}
-
 interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
@@ -27,15 +19,31 @@ if (!global.mongooseCache) {
 }
 
 export async function connectToDatabase(): Promise<typeof mongoose> {
-  if (cached.conn) {
+  const mongodbUri = process.env.MONGODB_URI;
+
+  if (!mongodbUri) {
+    throw new Error(
+      "Defina a variável de ambiente MONGODB_URI no .env.local ou nas variáveis de ambiente da Netlify.",
+    );
+  }
+
+  if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
+  }
+
+  if (cached.conn && mongoose.connection.readyState !== 1) {
+    cached.conn = null;
+    cached.promise = null;
   }
 
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(MONGODB_URI as string, {
+      .connect(mongodbUri, {
         bufferCommands: false,
+        maxPoolSize: 10,
         serverSelectionTimeoutMS: 5000,
+        socketTimeoutMS: 45000,
+        maxIdleTimeMS: 10000,
       })
       .catch((error) => {
         cached.promise = null;
