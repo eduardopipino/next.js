@@ -17,7 +17,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <MantineProvider theme={theme} defaultColorScheme="auto">
       <DatesProvider settings={{ locale: "pt-br", firstDayOfWeek: 0 }}>
-        <Notifications position="top-right" />
+        <Notifications position="bottom-right" />
         {children}
       </DatesProvider>
     </MantineProvider>
